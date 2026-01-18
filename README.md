@@ -35,18 +35,69 @@ Backend system for ZocialOne supporting user authentication, complaint handling,
    npm run dev
    ```
 
-## API Endpoints
+## API Usage & Examples
 
-### Auth
-- `POST /auth/register`: Register a new user.
-- `POST /auth/login`: Login.
-- `GET /auth/user/details`: Get profile and metrics.
-- `PATCH /auth/user/stage`: Update onboarding stage (for testing).
+### 1. Register User
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Test User", "email": "test@example.com", "password": "password123", "business_name": "My Biz"}'
+```
 
-### Complaints
-- `POST /api/complaints`: Create a complaint.
-- `PATCH /api/complaints/:id/status`: Update status (includes notification logic).
-- `GET /api/complaints/:id/metrics`: Get time metrics.
+### 2. Login
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "test@example.com", "password": "password123"}'
+```
+*Response will return a `token`. Copy it which starts with `ey...`*
+
+### 3. Create Complaint (Live Demo)
+*Requires Header: `Authorization: Bearer YOUR_TOKEN_HERE`*
+```bash
+curl -X POST http://localhost:3000/api/complaints \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{
+    "complaint_type": "live_demo", 
+    "details": {
+      "preferred_date": "2024-12-25", 
+      "preferred_time": "10:00 AM", 
+      "business_name": "My Biz", 
+      "contact_number": "1234567890"
+    }
+  }'
+```
+
+### 4. Create Complaint (Billing Issue)
+```bash
+curl -X POST http://localhost:3000/api/complaints \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{
+    "complaint_type": "billing_issue", 
+    "details": {
+      "invoice_id": "INV-123", 
+      "amount": 50, 
+      "currency": "USD", 
+      "issue_reason": "Charged twice"
+    }
+  }'
+```
+
+### 5. Update Status
+```bash
+curl -X PATCH http://localhost:3000/api/complaints/1/status \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{"status": "in_progress"}'
+```
+
+### 6. Get Metrics
+```bash
+curl -X GET http://localhost:3000/api/complaints/1/metrics \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE"
+```
 
 ## Database Structure
 - **Users**: Stores user credentials, onboarding stage, and reminder tracking.
